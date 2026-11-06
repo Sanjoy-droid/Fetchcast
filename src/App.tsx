@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { Button } from "./components/ui/button";
+import { BrowserRouter, Routes, Route } from "react-router";
+import { Layout } from "./components/layout";
 
 function App() {
   const [count, setCount] = useState(0);
 
   return (
-    <div className="">
-      <p className="bg-green-500"> hello</p>
-      <Button> Click Me</Button>
-    </div>
+    <BrowserRouter>
+      <Layout />
+    </BrowserRouter>
   );
 }
 
