@@ -1,75 +1,47 @@
-# React + TypeScript + Vite
+# Fetchcast
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Fast, type-safe weather app built with Vite, React, TypeScript, the OpenWeather API & TanStack Query.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Bun** runtime & package manager
+- **Vite** + **React 19** + **TypeScript**
+- **TanStack Query** for fetching, caching & devtools
+- **OpenWeather API** for weather data
+- **Tailwind CSS v4** + **shadcn/ui** (Base UI) + **Lucide** icons
+- **React Router** for routing
 
-## React Compiler
+## Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/Sanjoy-droid/Fetchcast.git
+cd Fetchcast
+bun install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Create a `.env` file in the project root:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```env
+VITE_OPENWEATHER_API_KEY=your_api_key_here
 ```
+
+Get a free key at [openweathermap.org/api](https://openweathermap.org/api).
+
+Run the dev server:
+
+```bash
+bun dev
+```
+
+## Scripts
+
+| Command           | Description                   |
+| ----------------- | ----------------------------- |
+| `bun dev`         | Start the Vite dev server     |
+| `bun run build`   | Type-check and build for prod |
+| `bun run preview` | Preview the production build  |
+| `bun run lint`    | Run ESLint                    |
+
+## License
+
+MIT
