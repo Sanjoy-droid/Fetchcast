@@ -12,7 +12,7 @@ const Header = () => {
             <CloudSun className="h-5 w-5" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            Weather App
+            Fetchcast
           </span>
         </a>
 
