@@ -1,4 +1,4 @@
-// import { CitySearch } from "./city-search";
+import { CitySearch } from "./city-search";
 
 import { CloudSun } from "lucide-react";
 import { ModeToggle } from "./mode-toggle";
@@ -16,8 +16,9 @@ const Header = () => {
           </span>
         </a>
 
-        <div className="flex flex-1 justify-center">{/* <CitySearch /> */}</div>
-
+        <div className="flex flex-1 justify-end">
+          <CitySearch />
+        </div>
         <ModeToggle />
       </div>
     </header>
