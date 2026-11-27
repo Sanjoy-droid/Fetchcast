@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocaStorage } from "./use-local-storage";
+import { useLocalStorage } from "./use-local-storage";
 
 interface SearchHistoryItem {
   id: string;
@@ -12,7 +12,7 @@ interface SearchHistoryItem {
   searchedAt: number;
 }
 export function useSearchHistory() {
-  const [history, setHistory] = useLocaStorage<SearchHistoryItem[]>(
+  const [history, setHistory] = useLocalStorage<SearchHistoryItem[]>(
     "search-history",
     [],
   );
