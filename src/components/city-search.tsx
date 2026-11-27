@@ -15,7 +15,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
-// import { useFavorites } from "@/hooks/use-favorite";
+import { useFavorites } from "@/hooks/use-favorite";
 
 export function CitySearch() {
   const [open, setOpen] = useState(false);
@@ -24,7 +24,7 @@ export function CitySearch() {
 
   const { data: locations, isLoading } = useLocationSearch(query);
   console.log(locations);
-  // const { favorites } = useFavorites();
+  const { favorites } = useFavorites();
   const { history, clearHistory, addToHistory } = useSearchHistory();
 
   const handleSelect = (cityData: string) => {
@@ -66,28 +66,28 @@ export function CitySearch() {
             )}
 
             {/* Favorites Section */}
-            {/* {favorites.length > 0 && ( */}
-            {/*   <CommandGroup heading="Favorites"> */}
-            {/*     {favorites.map((city) => ( */}
-            {/*       <CommandItem */}
-            {/*         key={city.id} */}
-            {/*         value={`${city.lat}|${city.lon}|${city.name}|${city.country}`} */}
-            {/*         onSelect={handleSelect} */}
-            {/*       > */}
-            {/*         <Star className="mr-2 h-4 w-4 text-yellow-500" /> */}
-            {/*         <span>{city.name}</span> */}
-            {/*         {city.state && ( */}
-            {/*           <span className="text-sm text-muted-foreground"> */}
-            {/*             , {city.state} */}
-            {/*           </span> */}
-            {/*         )} */}
-            {/*         <span className="text-sm text-muted-foreground"> */}
-            {/*           , {city.country} */}
-            {/*         </span> */}
-            {/*       </CommandItem> */}
-            {/*     ))} */}
-            {/*   </CommandGroup> */}
-            {/* )} */}
+            {favorites.length > 0 && (
+              <CommandGroup heading="Favorites">
+                {favorites.map((city) => (
+                  <CommandItem
+                    key={city.id}
+                    value={`${city.lat}|${city.lon}|${city.name}|${city.country}`}
+                    onSelect={handleSelect}
+                  >
+                    <Star className="mr-2 h-4 w-4 text-yellow-500" />
+                    <span>{city.name}</span>
+                    {city.state && (
+                      <span className="text-sm text-muted-foreground">
+                        , {city.state}
+                      </span>
+                    )}
+                    <span className="text-sm text-muted-foreground">
+                      , {city.country}
+                    </span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
 
             {/* Search History Section */}
             {history.length > 0 && (
