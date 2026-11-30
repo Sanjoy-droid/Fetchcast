@@ -12,6 +12,7 @@ import {
   useReverseGeocodeQuery,
   useWeatherQuery,
 } from "@/hooks/use-weather";
+import { format } from "date-fns";
 import { AlertTriangle, MapPin, RefreshCw } from "lucide-react";
 
 const WeatherDashboard = () => {
@@ -26,6 +27,11 @@ const WeatherDashboard = () => {
   const forecastQuery = useForecastQuery(coordinates);
   const locationQuery = useReverseGeocodeQuery(coordinates);
 
+  const isRefreshing =
+    weatherQuery.isFetching ||
+    forecastQuery.isFetching ||
+    locationQuery.isFetching;
+
   const handleRefresh = () => {
     getLocation();
     if (coordinates) {
@@ -38,16 +44,24 @@ const WeatherDashboard = () => {
   if (locationLoading) {
     return <WeatherSkeleton />;
   }
+
   if (locationError) {
     return (
-      <Alert variant="destructive">
+      <Alert
+        variant="destructive"
+        className="rounded-3xl border-border/60 bg-card/60 backdrop-blur-xl"
+      >
         <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>Location Error</AlertTitle>
+        <AlertTitle>Location error</AlertTitle>
         <AlertDescription className="flex flex-col gap-4">
           <p>{locationError}</p>
-          <Button variant="outline" onClick={getLocation} className="w-fit">
+          <Button
+            variant="outline"
+            onClick={getLocation}
+            className="w-fit rounded-xl"
+          >
             <MapPin className="mr-2 h-4 w-4" />
-            Enable Location
+            Enable location
           </Button>
         </AlertDescription>
       </Alert>
@@ -56,30 +70,45 @@ const WeatherDashboard = () => {
 
   if (!coordinates) {
     return (
-      <Alert>
-        <MapPin className="h-4 w-4" />
-        <AlertTitle>Location Required</AlertTitle>
-        <AlertDescription className="flex flex-col gap-4">
-          <p>Please enable location access to see your local weather.</p>
-          <Button variant="outline" onClick={getLocation} className="w-fit">
-            <MapPin className="mr-2 h-4 w-4" />
-            Enable Location
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-3xl border border-border/60 bg-card/60 p-10 text-center shadow-lg shadow-black/5 backdrop-blur-xl">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 text-white shadow-md shadow-sky-500/30">
+          <MapPin className="h-7 w-7" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Location required
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Enable location access to see your local weather, or search for a
+            city above.
+          </p>
+        </div>
+        <Button onClick={getLocation} className="rounded-xl">
+          <MapPin className="mr-2 h-4 w-4" />
+          Enable location
+        </Button>
+      </div>
     );
   }
 
-  const locationName = locationQuery.data?.[0];
-
   if (weatherQuery.error || forecastQuery.error) {
     return (
-      <Alert variant="destructive">
+      <Alert
+        variant="destructive"
+        className="rounded-3xl border-border/60 bg-card/60 backdrop-blur-xl"
+      >
         <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>Error</AlertTitle>
+        <AlertTitle>Failed to load weather</AlertTitle>
         <AlertDescription className="flex flex-col gap-4">
-          <p>Failed to fetch weather data. Please try again.</p>
-          <Button variant="outline" onClick={handleRefresh} className="w-fit">
+          <p>
+            Something went wrong while fetching weather data. Check your
+            connection and try again.
+          </p>
+          <Button
+            variant="outline"
+            onClick={handleRefresh}
+            className="w-fit rounded-xl"
+          >
             <RefreshCw className="mr-2 h-4 w-4" />
             Retry
           </Button>
@@ -92,27 +121,51 @@ const WeatherDashboard = () => {
     return <WeatherSkeleton />;
   }
 
+  const locationName = locationQuery.data?.[0];
+  const placeLabel = [
+    locationName?.name,
+    locationName?.state,
+    locationName?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const lastUpdated = weatherQuery.dataUpdatedAt
+    ? format(new Date(weatherQuery.dataUpdatedAt), "h:mm a")
+    : null;
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <FavoriteCities />
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold tracking-tight">My Location</h1>
+
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight">My Location</h1>
+          <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{placeLabel || "Locating…"}</span>
+            {lastUpdated && (
+              <span className="shrink-0">· Updated {lastUpdated}</span>
+            )}
+          </p>
+        </div>
         <Button
           variant="outline"
           size="icon"
           onClick={handleRefresh}
-          disabled={weatherQuery.isFetching || forecastQuery.isFetching}
+          disabled={isRefreshing}
+          aria-label="Refresh weather"
+          title="Refresh weather"
+          className="h-10 w-10 shrink-0 rounded-xl border-border/60 bg-background/50 backdrop-blur-md hover:bg-background/80"
         >
           <RefreshCw
-            className={`h-4 w-4 ${
-              weatherQuery.isFetching ? "animate-spin" : ""
-            }`}
+            className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
           />
         </Button>
       </div>
 
       <div className="grid gap-6">
-        <div className="flex flex-col lg:flex-row gap-4">
+        <div className="flex flex-col gap-6 lg:flex-row">
           <CurrentWeather
             data={weatherQuery.data}
             locationName={locationName}
@@ -120,7 +173,7 @@ const WeatherDashboard = () => {
           <HourlyTemperature data={forecastQuery.data} />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 items-start">
+        <div className="grid items-start gap-6 md:grid-cols-2">
           <WeatherDetails data={weatherQuery.data} />
           <WeatherForecast data={forecastQuery.data} />
         </div>

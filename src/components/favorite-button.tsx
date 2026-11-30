@@ -15,7 +15,6 @@ export function FavoriteButton({ data }: FavoriteButtonProps) {
   const handleToggleFavorite = () => {
     if (isCurrentlyFavorite) {
       removeFavorite.mutate(`${data.coord.lat}-${data.coord.lon}`);
-      // toast.error(`Removed ${data.name} from Favorites`);
 
       toast.add({
         type: "error",
@@ -35,19 +34,29 @@ export function FavoriteButton({ data }: FavoriteButtonProps) {
         description: `Added ${data.name} to Favorites`,
         priority: "high",
       });
-      // toast.success(`Added ${data.name} to Favorites`);
     }
   };
 
   return (
     <Button
-      variant={isCurrentlyFavorite ? "default" : "outline"}
+      variant="outline"
       size="icon"
       onClick={handleToggleFavorite}
-      className={isCurrentlyFavorite ? "bg-yellow-500 hover:bg-yellow-600" : ""}
+      aria-label={
+        isCurrentlyFavorite ? "Remove from favorites" : "Add to favorites"
+      }
+      aria-pressed={isCurrentlyFavorite}
+      title={isCurrentlyFavorite ? "Remove from favorites" : "Add to favorites"}
+      className={`h-10 w-10 rounded-xl border-border/60 backdrop-blur-md transition-all active:scale-90 ${
+        isCurrentlyFavorite
+          ? "border-yellow-500/40 bg-yellow-500/15 text-yellow-500 hover:bg-yellow-500/25 hover:text-yellow-500"
+          : "bg-background/50 hover:bg-background/80"
+      }`}
     >
       <Star
-        className={`h-4 w-4 ${isCurrentlyFavorite ? "fill-current" : ""}`}
+        className={`h-4 w-4 transition-transform ${
+          isCurrentlyFavorite ? "scale-110 fill-current" : ""
+        }`}
       />
     </Button>
   );
