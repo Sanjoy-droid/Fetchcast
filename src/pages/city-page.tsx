@@ -1,3 +1,5 @@
+import { getAirQuality } from "@/api/airQuality";
+import { AirQualityCard } from "@/components/air-quality-card";
 import { CurrentWeather } from "@/components/current-weather";
 import { FavoriteButton } from "@/components/favorite-button";
 import { HourlyTemperature } from "@/components/hourly-temperature";
@@ -7,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { WeatherDetails } from "@/components/weather-details";
 import { WeatherForecast } from "@/components/weather-forecast";
 import { useForecastQuery, useWeatherQuery } from "@/hooks/use-weather";
+import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -31,6 +34,12 @@ const CityPage = () => {
 
   const weatherQuery = useWeatherQuery(coordinates);
   const forecastQuery = useForecastQuery(coordinates);
+
+  const airQuality = useQuery({
+    queryKey: ["air-quality", coordinates?.lat, coordinates?.lon],
+    queryFn: () => getAirQuality(coordinates!.lat, coordinates!.lon),
+    enabled: !!coordinates,
+  });
 
   const isRefreshing = weatherQuery.isFetching || forecastQuery.isFetching;
 
@@ -157,6 +166,7 @@ const CityPage = () => {
 
         <div className="grid items-start gap-6 md:grid-cols-2">
           <WeatherDetails data={weatherQuery.data} />
+          {airQuality.data && <AirQualityCard data={airQuality.data} />}
           <WeatherForecast data={forecastQuery.data} />
         </div>
       </div>
